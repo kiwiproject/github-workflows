@@ -1,0 +1,24 @@
+name: Dependabot milestone
+on:
+    workflow_call:
+jobs:
+    milestone:
+        # Dependabot cannot be told which milestone to use without a fixed milestone number in
+        # dependabot.yml, so this picks the open milestone with the lowest version when its
+        # pull request is opened. Milestones whose titles are not versions are ignored.
+        if: github.event.pull_request.user.login == 'dependabot[bot]'
+        runs-on: ubuntu-latest
+        permissions:
+            issues: write
+            pull-requests: write
+        steps:
+            -   name: Set the milestone
+                env:
+                    GH_TOKEN: ${{ github.token }}
+                    REPO: ${{ github.repository }}
+                    PR_NUMBER: ${{ github.event.pull_request.number }}
+                run: |
+                    milestone=$(gh api "repos/$REPO/milestones?per_page=100" --jq '[.[] | select(.title | test("^v?[0-9]+(\\.[0-9]+){0,2}$")) | {number, version: (.title | ltrimstr("v") | split(".") | map(tonumber))}] | sort_by(.version) | .[0].number // empty')
+                    if [ -n "$milestone" ]; then
+                        gh api --method PATCH "repos/$REPO/issues/$PR_NUMBER" --field milestone="$milestone" --silent
+                    fi
