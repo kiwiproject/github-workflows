@@ -30,3 +30,9 @@ Notes:
 - The caller must grant `issues: write` and `pull-requests: write`, because a called workflow cannot have more permissions than its caller.
 - Use the plain `pull_request` trigger, not `pull_request_target`.
 - Make sure the repository has a `github-actions` entry in `dependabot.yml`, so that Dependabot keeps the pinned SHA up to date.
+
+## Releasing
+
+Run `scripts/release.sh X.Y.Z` from an up-to-date `main` with a clean working tree. It checks that the checks on `main` have passed and that the tag does not exist, shows the commit it is about to release, and asks for confirmation. Then it creates an annotated tag `vX.Y.Z`, pushes it, and creates a GitHub release with generated release notes. At the end it prints the `uses:` line for each reusable workflow, pinned to the commit SHA. Use `--dry-run` to run the checks without creating anything.
+
+The script requires the GitHub CLI (`gh`) to be installed and authenticated.
