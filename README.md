@@ -47,9 +47,6 @@ on:
     pull_request:
         branches: [ "main" ]
         types: [ opened, synchronize, reopened ]
-        paths-ignore:
-            - '**/*.md'
-            - '**/*.txt'
     schedule:
         - cron: '19 23 * * 3'  # choose a different time in each repository
     workflow_dispatch:
